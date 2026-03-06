@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>WIME | Tablero</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="../../Css/Interfaces/Wime_interfaz_Modulo_C-Tareas-Rutinas.Css">
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>WIME</h2>
+        <hr>
+        <nav>
+            <a href="#" class="nav-active"><i class="bi bi-grid-1x2"></i> Mi Tablero</a>
+            <a href="../Config/Wime_interfaz_ConfigPersonalData.html"><i class="bi bi-person-circle"></i> Perfil</a>
+            <button class="nav-btn" data-bs-toggle="modal" data-bs-target="#modalTarea"><i class="bi bi-plus-circle"></i> Nueva Tarea</button>
+            <button class="nav-btn" data-bs-toggle="modal" data-bs-target="#modalRutina"><i class="bi bi-calendar-plus"></i> Nueva Rutina</button>
+            <hr>
+            <button class="nav-btn" onclick="cerrarSesion()"><i class="bi bi-box-arrow-right"></i> Cerrar Sesión</button>
+        </nav>
+
+        <div class="sidebar-calendar">
+            <div class="d-flex justify-content-between align-items-center mb-3 text-white">
+                <i class="bi bi-chevron-left cursor-pointer" onclick="moveMonth(-1)"></i>
+                <span id="calMonthYear" class="fw-bold"></span>
+                <i class="bi bi-chevron-right cursor-pointer" onclick="moveMonth(1)"></i>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+        </div>
+    </div>
+
+    <main class="main-content">
+        <div class="user-banner shadow">
+            <img id="fotoPerfil" src="https://ui-avatars.com/api/?name=Usuario&background=random" alt="Perfil">
+            <div>
+                <h1 class="fw-bold mb-1" style="color: white !important;">Bienvenido, Usuario</h1>
+                <p class="mb-0 opacity-75" id="fecha-actual" style="color: white !important;"></p>
+            </div>
+        </div>
+
+        <div class="performance-card shadow-sm">
+            <h5 class="fw-bold mb-4"><i class="bi bi-bar-chart-line me-2"></i>Rendimiento</h5>
+            <div class="mb-4">
+                <div class="d-flex justify-content-between"><span class="small fw-bold">Completadas</span><span id="stat-completadas" class="text-success small fw-bold">0%</span></div>
+                <div class="progreso"><div id="bar-completadas" class="barra verde" style="width: 0%;"></div></div>
+            </div>
+            <div class="mb-0">
+                <div class="d-flex justify-content-between"><span class="small fw-bold">Pendientes</span><span id="stat-pendientes" class="text-warning small fw-bold">0%</span></div>
+                <div class="progreso"><div id="bar-pendientes" class="barra amarillo" style="width: 0%;"></div></div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="fw-bold m-0">Metas del Día</h4>
+            <div class="btn-group" id="filter-group">
+                <button class="btn btn-outline-primary btn-sm active" onclick="filtrar('todas', this)">Todas</button>
+                <button class="btn btn-outline-primary btn-sm" onclick="filtrar('rutina', this)">Rutinas</button>
+                <button class="btn btn-outline-primary btn-sm" onclick="filtrar('tarea', this)">Tareas</button>
+            </div>
+        </div>
+
+        <div id="contenedor-items"></div>
+    </main>
+
+    <div class="modal fade" id="modalTarea" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4 shadow-lg">
+                <h5 class="fw-bold mb-3">Crear Nueva Tarea</h5>
+                <input type="text" id="task-name" class="form-control mb-3 rounded-pill" placeholder="Nombre">
+                <textarea id="task-desc" class="form-control mb-3" placeholder="Descripción..." style="border-radius: 15px; height: 80px; resize: none;"></textarea>
+                <select id="task-priority" class="form-select mb-4 rounded-pill">
+                    <option value="rojo">Prioridad Alta</option>
+                    <option value="amarillo">Prioridad Media</option>
+                    <option value="verde" selected>Prioridad Baja</option>
+                </select>
+                <button class="btn-wime mb-3" onclick="addItem('tarea')">Guardar Tarea</button>
+                
+                <div class="share-section">
+                    <label class="small fw-bold mb-2">Compartir por correo:</label>
+                    <input type="email" id="task-share-email" class="form-control input-destinatario" placeholder="correo@ejemplo.com">
+                    <button class="btn-share" onclick="compartirPorCorreo('tarea')">
+                        <i class="bi bi-send me-2"></i>Enviar a destinatario
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalRutina" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content p-4 shadow-lg">
+                <h5 class="fw-bold mb-3">Nueva Rutina Diaria</h5>
+                <input type="text" id="routine-name" class="form-control mb-3 rounded-pill" placeholder="Ej: Beber Agua">
+                <textarea id="routine-desc" class="form-control mb-3" placeholder="Descripción..." style="border-radius: 15px; height: 80px; resize: none;"></textarea>
+                <input type="time" id="routine-time" class="form-control mb-4 rounded-pill">
+                <button class="btn-wime mb-3" onclick="addItem('rutina')">Crear Rutina</button>
+
+                <div class="share-section">
+                    <label class="small fw-bold mb-2">Compartir por correo:</label>
+                    <input type="email" id="routine-share-email" class="form-control input-destinatario" placeholder="correo@ejemplo.com">
+                    <button class="btn-share" onclick="compartirPorCorreo('rutina')">
+                        <i class="bi bi-send me-2"></i>Enviar a destinatario
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button id="themeToggle" class="theme-btn"><i id="themeIcon" class="bi bi-sun"></i></button>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let db = [
+            { id: 1, tipo: 'tarea', nombre: 'Proyecto WIME', desc: 'Fase de desarrollo', prioridad: 'rojo', meta: 'Hoy', completa: false }
+        ];
+
+        let navDate = new Date();
+        let filtroActual = 'todas';
+
+        function renderItems() {
+            const container = document.getElementById('contenedor-items');
+            container.innerHTML = '';
+            db.filter(i => filtroActual === 'todas' || i.tipo === filtroActual).forEach(item => {
+                const card = document.createElement('div');
+                card.className = `item-card ${item.completa ? 'item-completado' : ''}`;
+                card.innerHTML = `
+                    <div class="d-flex align-items-center">
+                        <input type="checkbox" class="form-check-input me-3" ${item.completa ? 'checked' : ''} onclick="toggleComplete(${item.id})">
+                        <span class="priority-dot bg-${item.prioridad}"></span>
+                        <div>
+                            <h6 class="fw-bold mb-0">${item.nombre}</h6>
+                            <small class="text-muted text-uppercase" style="font-size:0.7rem">${item.tipo} • ${item.meta}</small>
+                            ${item.desc ? `<small class="italic-desc">${item.desc}</small>` : ''}
+                        </div>
+                    </div>
+                    <button class="btn btn-light btn-sm rounded-circle" onclick="deleteItem(${item.id})"><i class="bi bi-trash3 text-danger"></i></button>`;
+                container.appendChild(card);
+            });
+            updateStats();
+        }
+
+        function addItem(tipo) {
+            const id = Date.now();
+            let nuevo;
+            if(tipo === 'tarea') {
+                const nombre = document.getElementById('task-name').value;
+                const desc = document.getElementById('task-desc').value;
+                const prio = document.getElementById('task-priority').value;
+                if(!nombre) return alert("Nombre requerido");
+                nuevo = { id, tipo, nombre, desc, prioridad: prio, meta: 'Hoy', completa: false };
+                bootstrap.Modal.getInstance(document.getElementById('modalTarea')).hide();
+            } else {
+                const nombre = document.getElementById('routine-name').value;
+                const desc = document.getElementById('routine-desc').value;
+                const hora = document.getElementById('routine-time').value;
+                if(!nombre || !hora) return alert("Completa los campos");
+                nuevo = { id, tipo, nombre, desc, prioridad: 'verde', meta: hora, completa: false };
+                bootstrap.Modal.getInstance(document.getElementById('modalRutina')).hide();
+            }
+            db.push(nuevo);
+            renderItems();
+            document.querySelectorAll('input, textarea').forEach(i => i.value = '');
+        }
+
+        function compartirPorCorreo(tipo) {
+            let titulo, desc, detalle, email;
+            if(tipo === 'tarea') {
+                titulo = document.getElementById('task-name').value;
+                desc = document.getElementById('task-desc').value;
+                detalle = "Prioridad: " + document.getElementById('task-priority').options[document.getElementById('task-priority').selectedIndex].text;
+                email = document.getElementById('task-share-email').value;
+            } else {
+                titulo = document.getElementById('routine-name').value;
+                desc = document.getElementById('routine-desc').value;
+                detalle = "Hora: " + document.getElementById('routine-time').value;
+                email = document.getElementById('routine-share-email').value;
+            }
+
+            if(!titulo || !email || !email.includes('@')) return alert("Escribe el nombre y un correo válido");
+
+            const asunto = encodeURIComponent(`WIME: Te han compartido una ${tipo}`);
+            const cuerpo = encodeURIComponent(`Hola!\n\nSe ha compartido contigo la siguiente ${tipo} de WIME:\n\n📌 Título: ${titulo}\n📝 Nota: ${desc || 'N/A'}\n⏰ Detalle: ${detalle}\n\n¡Sigue enfocado!`);
+            
+            window.location.href = `mailto:${email}?subject=${asunto}&body=${cuerpo}`;
+        }
+
+        function toggleComplete(id) {
+            const i = db.find(x => x.id === id);
+            i.completa = !i.completa;
+            renderItems();
+        }
+
+        function deleteItem(id) {
+            if(confirm("¿Eliminar?")) {
+                db = db.filter(x => x.id !== id);
+                renderItems();
+            }
+        }
+
+        function updateStats() {
+            const total = db.length;
+            const hechas = db.filter(i => i.completa).length;
+            const porc = total ? Math.round((hechas/total)*100) : 0;
+            document.getElementById('stat-completadas').innerText = porc + '%';
+            document.getElementById('bar-completadas').style.width = porc + '%';
+            document.getElementById('stat-pendientes').innerText = (100 - porc) + '%';
+            document.getElementById('bar-pendientes').style.width = (100 - porc) + '%';
+        }
+
+        function filtrar(tipo, btn) {
+            filtroActual = tipo;
+            document.querySelectorAll('#filter-group button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderItems();
+        }
+
+        function initCalendar() {
+            const grid = document.getElementById("calGrid"); grid.innerHTML = '';
+            document.getElementById("calMonthYear").innerText = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric' }).format(navDate);
+            let first = new Date(navDate.getFullYear(), navDate.getMonth(), 1).getDay();
+            let total = new Date(navDate.getFullYear(), navDate.getMonth() + 1, 0).getDate();
+            for(let s=0; s<first; s++) grid.appendChild(document.createElement("div"));
+            for(let d=1; d<=total; d++){
+                const day = document.createElement("div"); day.innerText = d;
+                if(d === new Date().getDate() && navDate.getMonth() === new Date().getMonth()) day.classList.add("cal-today");
+                grid.appendChild(day);
+            }
+        }
+
+        window.moveMonth = (offset) => { navDate.setMonth(navDate.getMonth() + offset); initCalendar(); };
+
+        document.getElementById("themeToggle").addEventListener("click", () => {
+            const isDark = document.body.classList.toggle("dark");
+            localStorage.setItem("theme", isDark ? "dark" : "light");
+            document.getElementById("themeIcon").className = isDark ? "bi bi-moon-stars-fill" : "bi bi-sun";
+        });
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initCalendar();
+            renderItems();
+            document.getElementById("fecha-actual").textContent = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+            if (localStorage.getItem("theme") === "dark") { document.body.classList.add("dark"); document.getElementById("themeIcon").className = "bi bi-moon-stars-fill"; }
+        });
+
+        function cerrarSesion() { if(confirm("¿Cerrar?")) window.location.href = "../Login.html"; }
+    </script>
+</body>
+</html>

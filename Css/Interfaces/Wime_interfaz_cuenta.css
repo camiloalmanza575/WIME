@@ -1,0 +1,35 @@
+/* Colores de Marca Wime */
+:root {
+    --wime-royalblue: #4169E1;
+    --wime-violet: #EE82EE;
+    --wime-gradient: linear-gradient(135deg, var(--wime-royalblue), var(--wime-violet));
+}
+
+/* Estilo para la Barra Lateral */
+#sidebar-container .sidebar, 
+.wime-sidebar-style .sidebar {
+    background: var(--wime-gradient) !important;
+    color: white !important;
+    border-right: none !important;
+}
+
+/* Estilo para los enlaces dentro de la barra lateral */
+#sidebar-container .sidebar a {
+    color: white !important;
+    transition: background 0.3s;
+}
+
+#sidebar-container .sidebar a:hover {
+    background: rgba(255, 255, 255, 0.2) !important;
+}
+
+/* Estilo para el calendario dentro de la barra lateral */
+#sidebar-container .sidebar-calendar,
+#sidebar-container .cal-grid {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border-radius: 10px;
+    padding: 10px;
+    color: white !important;
+}
+
+/* El resto del contenido (main-content) queda con los estilos originales de Bootstrap */
